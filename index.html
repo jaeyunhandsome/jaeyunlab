@@ -1,0 +1,955 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#090c10" />
+<meta name="description" content="몰농도·희석·pH·분자량 계산기와 실험 리포트 체크리스트. 인터넷 없이도 열립니다." />
+<link rel="canonical" href="https://jaeyunhandsome.github.io/jaeyunlab/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="JaeyunLab" />
+<meta property="og:title" content="JaeyunLab — 화학 실험 계산기" />
+<meta property="og:description" content="몰농도·희석·pH·분자량 계산기와 실험 리포트 체크리스트." />
+<meta property="og:url" content="https://jaeyunhandsome.github.io/jaeyunlab/" />
+<meta property="og:image" content="https://jaeyunhandsome.github.io/jaeyunlab/icon-512.png" />
+<meta property="og:locale" content="ko_KR" />
+<link rel="icon" type="image/svg+xml" href="./icon.svg?v=1" />
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=1" />
+<link rel="manifest" href="./manifest.webmanifest?v=1" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="JaeyunLab" />
+<title>JaeyunLab — 화학 실험 계산기</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --ground: #090c10;
+    --card: #11151d;
+    --fill: #171c26;
+    --panel: #1b2130;
+    --line: #232a36;
+    --text: #eef2f7;
+    --quiet: #9aa4b2;
+    --faint: #7a8593;
+    --purple: #a78bfa;
+    --purple-soft: rgba(167, 139, 250, .13);
+    --purple-line: rgba(167, 139, 250, .45);
+    --on-purple: #120e1f;
+    --ok: #34d399;
+    --ok-soft: rgba(52, 211, 153, .12);
+    --ok-line: rgba(52, 211, 153, .42);
+    --bad: #f87171;
+    --bad-soft: rgba(248, 113, 113, .12);
+    --bad-line: rgba(248, 113, 113, .42);
+    --warn: #fbbf24;
+    --sans: Pretendard, system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: clip;
+  }
+  button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+  .mono { font-family: var(--mono); }
+  .wrap {
+    width: 100%; max-width: none; margin: 0 auto;
+    padding: 0 16px calc(52px + env(safe-area-inset-bottom));
+    min-width: 0; overflow-x: clip;
+  }
+  /* ---------- 상단 헤더 (모바일) ---------- */
+  .top {
+    position: sticky; top: 0; z-index: 30;
+    margin: 0 -16px 12px;
+    padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
+    background: rgba(9, 12, 16, .95);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 2px; }
+  .brand h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+  .brand-sub { margin: 1px 0 0; font-size: 12px; color: var(--quiet); white-space: nowrap; }
+  .brand-tools { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .head-meta { font-size: 12px; color: var(--quiet); white-space: nowrap; }
+  @media (max-width: 480px) { .head-meta { display: none; } }
+  /* 설정 톱니바퀴 — JaeyunStudy·JaeyunWorkout과 동일: 배경 투명, 아이콘만, 활성 시 보라 */
+  .settings-gear {
+    appearance: none; -webkit-appearance: none; display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; padding: 0; flex: 0 0 auto;
+    border: 0; border-radius: 50%; background: transparent; color: var(--quiet);
+    cursor: pointer; transition: background .15s, color .15s;
+  }
+  .settings-gear svg { display: block; }
+  .settings-gear:hover { color: var(--text); background: var(--purple-soft); }
+  .settings-gear:active { color: var(--purple); background: var(--purple-soft); }
+  .settings-gear.on { color: var(--purple); background: transparent; }
+  .tabbar {
+    width: 100%;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
+    margin-top: 8px; padding: 4px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  }
+  .tab {
+    appearance: none; border: 0; border-radius: 12px; background: transparent;
+    color: var(--quiet); font-size: 13.5px; font-weight: 700;
+    min-height: 44px; padding: 0 2px; white-space: nowrap; cursor: pointer;
+    transition: background 150ms ease-out, color 150ms ease-out, transform 120ms ease-out;
+  }
+  .tab:active { transform: scale(.97); }
+  .tab[aria-selected="true"] { background: var(--purple-soft); color: var(--purple); }
+  /* ---------- 본문 ---------- */
+  main { display: flex; flex-direction: column; gap: 12px; min-width: 0; max-width: 860px; margin: 0 auto; width: 100%; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    padding: 16px; min-width: 0;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .card h2 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+  .card h3 { margin: 0; font-size: 14px; font-weight: 700; }
+  .hint { margin: 0; font-size: 13px; color: var(--quiet); line-height: 1.55; }
+  .hint.error { color: var(--bad); }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row > .grow { flex: 1 1 auto; min-width: 0; }
+  .btn {
+    appearance: none; border: 1px solid var(--line); border-radius: 14px;
+    background: var(--panel); color: var(--text);
+    font-size: 14.5px; font-weight: 600; min-height: 44px; padding: 0 14px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    text-decoration: none; text-align: center; line-height: 1.25; cursor: pointer;
+    transition: transform 120ms ease-out, background 150ms ease-out, border-color 150ms ease-out;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn.primary { background: var(--purple); color: var(--on-purple); border-color: var(--purple); font-weight: 700; }
+  .btn.ghost { background: transparent; color: var(--quiet); }
+  .btn.danger { background: var(--bad-soft); color: var(--bad); border-color: var(--bad-line); }
+  .btn.small { min-height: 38px; padding: 0 11px; font-size: 13.5px; border-radius: 11px; }
+  label.field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 600; color: var(--quiet); min-width: 0; }
+  input, select {
+    width: 100%; min-height: 46px; padding: 10px 14px;
+    background: var(--fill); border: 1px solid var(--line); border-radius: 14px;
+    color: var(--text); font-size: 15px; line-height: 1.45;
+    transition: border-color 150ms ease-out;
+  }
+  input::placeholder { color: var(--faint); }
+  input:focus, select:focus { border-color: var(--purple-line); outline: none; }
+  input.result-field { border-color: var(--purple-line); background: var(--purple-soft); color: var(--purple); font-weight: 700; }
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .form-grid .wide { grid-column: 1 / -1; }
+  @media (min-width: 640px) { .form-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .form-grid .wide { grid-column: span 2; } }
+  .empty { padding: 22px 12px; text-align: center; color: var(--quiet); font-size: 14px; }
+  .badge {
+    display: inline-flex; align-items: center; min-height: 24px; padding: 2px 9px;
+    border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: var(--purple-soft); color: var(--purple); border: 1px solid var(--purple-line);
+  }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-line); }
+  .badge.bad { background: var(--bad-soft); color: var(--bad); border-color: var(--bad-line); }
+  .badge.warn { background: rgba(251, 191, 36, .12); color: var(--warn); border-color: rgba(251, 191, 36, .42); }
+  /* ---------- 결과 ---------- */
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .stats.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 640px) { .stats.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .stat { background: var(--fill); border: 1px solid var(--line); border-radius: 16px; padding: 13px 12px; text-align: center; min-width: 0; }
+  .stat .v { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; overflow-wrap: anywhere; }
+  .stat .v.purple { color: var(--purple); }
+  .stat .v.small { font-size: 17px; font-family: var(--mono); font-weight: 700; padding-top: 3px; }
+  .stat .k { margin-top: 3px; font-size: 12px; color: var(--quiet); font-weight: 600; }
+  .formula-line { font-family: var(--mono); font-size: 13.5px; color: var(--quiet); text-align: center; }
+  .formula-line b { color: var(--purple); }
+  /* ---------- 예시 칩 ---------- */
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .chip {
+    appearance: none; display: inline-flex; align-items: center;
+    min-height: 38px; padding: 4px 13px; border-radius: 999px;
+    background: var(--fill); border: 1px solid var(--line); color: var(--text);
+    font-family: var(--mono); font-size: 14px; font-weight: 600; cursor: pointer;
+    transition: background 150ms ease-out, border-color 150ms ease-out, transform 120ms ease-out;
+  }
+  .chip:active { transform: scale(.97); }
+  .chip:hover { border-color: var(--purple-line); color: var(--purple); }
+  /* ---------- 분자량 구성표 ---------- */
+  .comp { display: flex; flex-direction: column; }
+  .comp-row {
+    display: grid; grid-template-columns: 86px minmax(0, 1fr) 92px; gap: 10px; align-items: center;
+    padding: 9px 2px; border-top: 1px solid var(--line); font-size: 14px;
+  }
+  .comp-row:first-child { border-top: 0; }
+  .comp-row .sym { font-weight: 800; }
+  .comp-row .sym span { color: var(--quiet); font-weight: 600; font-size: 12.5px; margin-left: 5px; }
+  .comp-row .bar { height: 8px; border-radius: 999px; background: var(--fill); border: 1px solid var(--line); overflow: hidden; }
+  .comp-row .bar > i { display: block; height: 100%; background: var(--purple); border-radius: 999px; }
+  .comp-row .num { text-align: right; font-family: var(--mono); font-size: 13px; color: var(--quiet); }
+  .big-formula { font-size: 26px; font-weight: 800; letter-spacing: -0.01em; text-align: center; overflow-wrap: anywhere; }
+  .big-formula sub { font-size: 16px; color: var(--purple); }
+  /* ---------- pH 슬라이더 ---------- */
+  input[type="range"] { padding: 0; min-height: 44px; accent-color: var(--purple); background: transparent; border: 0; }
+  .ph-scale { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--faint); font-family: var(--mono); margin-top: -6px; }
+  .seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; background: var(--fill); border: 1px solid var(--line); border-radius: 14px; }
+  .seg button {
+    appearance: none; border: 0; border-radius: 10px; background: transparent; color: var(--quiet);
+    font-size: 14px; font-weight: 700; min-height: 40px; cursor: pointer;
+    transition: background 150ms ease-out, color 150ms ease-out;
+  }
+  .seg button[aria-pressed="true"] { background: var(--purple-soft); color: var(--purple); }
+  /* ---------- 체크리스트 ---------- */
+  .progress { height: 10px; border-radius: 999px; background: var(--fill); border: 1px solid var(--line); overflow: hidden; }
+  .progress > i { display: block; height: 100%; background: var(--purple); border-radius: 999px; transition: width 200ms ease-out; }
+  .progress.full > i { background: var(--ok); }
+  .check-list { display: flex; flex-direction: column; gap: 8px; }
+  .check-item {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--fill); border: 1px solid var(--line); border-radius: 14px; padding: 8px 8px 8px 12px;
+  }
+  .check-item label { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 36px; cursor: pointer; font-size: 14.5px; font-weight: 600; }
+  .check-item input[type="checkbox"] { width: 22px; height: 22px; min-height: 0; flex: 0 0 auto; accent-color: var(--purple); padding: 0; }
+  .check-item .txt { overflow-wrap: anywhere; }
+  .check-item.done .txt { color: var(--faint); text-decoration: line-through; }
+  .icon-x {
+    appearance: none; width: 38px; height: 44px; border: 0; border-radius: 11px;
+    background: transparent; color: var(--faint); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  }
+  .icon-x:hover { color: var(--bad); background: var(--bad-soft); }
+  /* ---------- 설정 대화상자 ---------- */
+  dialog {
+    border: 1px solid var(--line); border-radius: 20px; background: var(--card); color: var(--text);
+    padding: 0; width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 48px);
+  }
+  dialog::backdrop { background: rgba(0, 0, 0, .6); }
+  .dlg-body { padding: 18px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+  .dlg-body h2 { margin: 0; font-size: 16px; font-weight: 800; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+  }
+  /* ---------- PC (≥900px): 왼쪽 사이드바 내비게이션 ----------
+     JaeyunStudy와 동일하게 같은 DOM을 CSS만으로 210px 고정 사이드바로 재배치 */
+  @media (min-width: 900px) {
+    .wrap {
+      display: grid; grid-template-columns: 210px minmax(0, 1fr);
+      align-items: start; padding: 0; min-height: 100vh;
+    }
+    .top {
+      position: sticky; top: 0; align-self: start;
+      display: flex; flex-direction: column;
+      width: 210px; height: 100vh;
+      margin: 0; padding: 22px 12px 16px;
+      overflow-y: auto;
+      background: var(--card);
+      backdrop-filter: none; -webkit-backdrop-filter: none;
+      border-bottom: 0; border-right: 1px solid var(--line);
+    }
+    .brand { padding: 0 8px; align-items: flex-start; }
+    .head-meta { display: none; }
+    .tabbar {
+      display: flex; flex-direction: column; align-items: stretch; gap: 2px;
+      width: 100%; margin-top: 18px; padding: 0;
+      background: transparent; border: 0; border-radius: 0;
+    }
+    .tab { text-align: left; padding: 0 12px; border-radius: 12px; font-size: 14px; }
+    main { padding: 22px 26px 52px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <header class="top" id="top">
+    <div class="brand">
+      <div>
+        <h1>JaeyunLab</h1>
+        <p class="brand-sub">화학 실험 계산기</p>
+      </div>
+      <div class="brand-tools">
+        <span id="headMeta" class="head-meta mono"></span>
+        <button type="button" id="settingsBtn" class="settings-gear" aria-haspopup="dialog" aria-label="설정 열기" title="설정" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      </div>
+    </div>
+    <nav class="tabbar" id="tabbar" role="tablist" aria-label="주요 메뉴">
+      <button type="button" class="tab" role="tab" id="tab-molarity" data-tab="molarity" aria-controls="panel-molarity" aria-selected="true">몰농도</button>
+      <button type="button" class="tab" role="tab" id="tab-dilution" data-tab="dilution" aria-controls="panel-dilution" aria-selected="false" tabindex="-1">희석</button>
+      <button type="button" class="tab" role="tab" id="tab-ph" data-tab="ph" aria-controls="panel-ph" aria-selected="false" tabindex="-1">pH</button>
+      <button type="button" class="tab" role="tab" id="tab-molar" data-tab="molar" aria-controls="panel-molar" aria-selected="false" tabindex="-1">분자량</button>
+      <button type="button" class="tab" role="tab" id="tab-report" data-tab="report" aria-controls="panel-report" aria-selected="false" tabindex="-1">리포트</button>
+    </nav>
+  </header>
+  <main id="main">
+    <!-- ===== 몰농도 ===== -->
+    <section id="panel-molarity" role="tabpanel" aria-labelledby="tab-molarity">
+      <div class="card">
+        <div class="row">
+          <h2 class="grow">몰농도 계산기</h2>
+          <span class="badge">M = n / V</span>
+        </div>
+        <p class="hint">몰수와 부피를 넣으면 바로 계산돼. 몰수를 모르면 질량과 분자량을 넣어줘. (몰수 = 질량 ÷ 분자량)</p>
+        <div class="form-grid">
+          <label class="field">질량 (g)
+            <input id="molMass" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 5.85" autocomplete="off" />
+          </label>
+          <label class="field">분자량 (g/mol)
+            <input id="molMw" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 58.44" autocomplete="off" />
+          </label>
+          <label class="field">몰수 (mol)
+            <input id="molMoles" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 0.1" autocomplete="off" />
+          </label>
+          <label class="field">부피
+            <input id="molVol" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 500" autocomplete="off" />
+          </label>
+          <label class="field">부피 단위
+            <select id="molVolUnit">
+              <option value="mL" selected>mL</option>
+              <option value="L">L</option>
+            </select>
+          </label>
+        </div>
+        <div class="stats" aria-live="polite">
+          <div class="stat"><div class="v purple" id="molResult">–</div><div class="k">몰농도 (mol/L)</div></div>
+          <div class="stat"><div class="v" id="molResultMm">–</div><div class="k">mmol/L</div></div>
+          <div class="stat"><div class="v" id="molResultMoles">–</div><div class="k">몰수 (mol)</div></div>
+        </div>
+        <p class="formula-line" id="molFormula" hidden></p>
+        <p class="hint error" id="molError" role="alert" hidden></p>
+        <div class="row">
+          <button type="button" class="btn small ghost" id="molExample">예시 넣기 (NaCl 5.85g / 500mL)</button>
+          <button type="button" class="btn small ghost" id="molClear">초기화</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 희석 ===== -->
+    <section id="panel-dilution" role="tabpanel" aria-labelledby="tab-dilution" hidden>
+      <div class="card">
+        <div class="row">
+          <h2 class="grow">희석 계산기</h2>
+          <span class="badge">C₁V₁ = C₂V₂</span>
+        </div>
+        <p class="hint">네 칸 중 하나만 비워두면 그 값을 계산해줘. 농도끼리, 부피끼리 단위만 같으면 돼.</p>
+        <div class="form-grid">
+          <label class="field">C₁ 처음 농도 (M)
+            <input id="dilC1" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 2" autocomplete="off" />
+          </label>
+          <label class="field">V₁ 처음 부피 (mL)
+            <input id="dilV1" type="number" inputmode="decimal" min="0" step="any" placeholder="비워두면 계산" autocomplete="off" />
+          </label>
+          <label class="field">C₂ 목표 농도 (M)
+            <input id="dilC2" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 0.5" autocomplete="off" />
+          </label>
+          <label class="field">V₂ 목표 부피 (mL)
+            <input id="dilV2" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 250" autocomplete="off" />
+          </label>
+        </div>
+        <div class="stats two" aria-live="polite">
+          <div class="stat"><div class="v purple" id="dilResult">–</div><div class="k" id="dilResultLabel">계산 결과</div></div>
+          <div class="stat"><div class="v" id="dilSolvent">–</div><div class="k">더 넣을 용매 (mL)</div></div>
+        </div>
+        <p class="formula-line" id="dilFormula" hidden></p>
+        <p class="hint error" id="dilError" role="alert" hidden></p>
+        <div class="row">
+          <button type="button" class="btn small ghost" id="dilExample">예시 넣기 (2M → 0.5M, 250mL)</button>
+          <button type="button" class="btn small ghost" id="dilClear">초기화</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== pH ===== -->
+    <section id="panel-ph" role="tabpanel" aria-labelledby="tab-ph" hidden>
+      <div class="card">
+        <div class="row">
+          <h2 class="grow">pH 계산기</h2>
+          <span class="badge" id="phBadge">–</span>
+        </div>
+        <div class="seg" role="group" aria-label="입력 방식">
+          <button type="button" id="phModePh" aria-pressed="true">pH로 입력</button>
+          <button type="button" id="phModeH" aria-pressed="false">[H⁺]로 입력</button>
+        </div>
+        <label class="field" id="phInputLabel">pH
+          <input id="phInput" type="number" inputmode="decimal" step="any" placeholder="예: 3" autocomplete="off" />
+        </label>
+        <div id="phSliderWrap">
+          <input id="phSlider" type="range" min="0" max="14" step="0.1" value="7" aria-label="pH 슬라이더" />
+          <div class="ph-scale" aria-hidden="true"><span>0 산성</span><span>7 중성</span><span>14 염기성</span></div>
+        </div>
+        <div class="stats four" aria-live="polite">
+          <div class="stat"><div class="v purple" id="phOut">–</div><div class="k">pH</div></div>
+          <div class="stat"><div class="v" id="pohOut">–</div><div class="k">pOH</div></div>
+          <div class="stat"><div class="v small" id="hOut">–</div><div class="k">[H⁺] (mol/L)</div></div>
+          <div class="stat"><div class="v small" id="ohOut">–</div><div class="k">[OH⁻] (mol/L)</div></div>
+        </div>
+        <p class="hint">pH = −log[H⁺], pH + pOH = 14 (25℃ 기준). [H⁺]는 1e-3 같은 지수 표기도 돼.</p>
+        <p class="hint error" id="phError" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <!-- ===== 분자량 ===== -->
+    <section id="panel-molar" role="tabpanel" aria-labelledby="tab-molar" hidden>
+      <div class="card">
+        <div class="row">
+          <h2 class="grow">분자량 계산기</h2>
+          <span class="badge">g/mol</span>
+        </div>
+        <p class="hint">화학식을 넣으면 분자량과 원소별 비율을 계산해줘. 괄호 Ca(OH)2, 수화물 CuSO4·5H2O도 돼.</p>
+        <label class="field">화학식
+          <input id="mwInput" type="text" placeholder="예: C6H12O6" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        </label>
+        <div class="chips" id="mwExamples" aria-label="예시 화학식"></div>
+        <div id="mwResultWrap" hidden>
+          <p class="big-formula" id="mwFormula"></p>
+          <div class="stats two" aria-live="polite" style="margin-top:10px">
+            <div class="stat"><div class="v purple" id="mwTotal">–</div><div class="k">분자량 (g/mol)</div></div>
+            <div class="stat"><div class="v" id="mwAtoms">–</div><div class="k">전체 원자 수</div></div>
+          </div>
+          <div class="comp" id="mwComp" style="margin-top:8px"></div>
+        </div>
+        <p class="hint error" id="mwError" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <!-- ===== 실험 리포트 체크리스트 ===== -->
+    <section id="panel-report" role="tabpanel" aria-labelledby="tab-report" hidden>
+      <div class="card">
+        <div class="row">
+          <h2 class="grow">실험 리포트 체크리스트</h2>
+          <span class="badge" id="checkBadge">0 / 0</span>
+        </div>
+        <label class="field">리포트 제목
+          <input id="checkTitle" type="text" placeholder="예: 산·염기 적정 실험" maxlength="80" autocomplete="off" />
+        </label>
+        <div>
+          <div class="progress" id="checkProgress" role="progressbar" aria-label="체크리스트 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i style="width:0%"></i></div>
+          <p class="hint" id="checkHint" style="margin-top:8px"></p>
+        </div>
+        <div class="check-list" id="checkList"></div>
+        <p class="empty" id="checkEmpty" hidden>항목이 없어. 아래에서 추가하거나 기본 항목을 복원해봐.</p>
+        <form class="row" id="checkForm" autocomplete="off">
+          <label class="field grow">새 항목
+            <input id="checkNew" type="text" placeholder="예: 그래프 축 제목 확인" maxlength="80" />
+          </label>
+          <button type="submit" class="btn primary" style="align-self:flex-end">추가</button>
+        </form>
+        <div class="row">
+          <button type="button" class="btn small ghost" id="checkUncheckAll">전부 체크 해제</button>
+          <button type="button" class="btn small ghost" id="checkRestore">기본 항목 복원</button>
+        </div>
+        <p class="hint">체크 상태는 이 기기 브라우저(localStorage)에 자동 저장돼. 인터넷 없이도 그대로 남아.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="settingsDialog" aria-labelledby="settingsTitle">
+  <div class="dlg-body">
+    <div class="row">
+      <h2 class="grow" id="settingsTitle">설정</h2>
+      <button type="button" class="btn small ghost" id="settingsClose">닫기</button>
+    </div>
+    <p class="hint">체크리스트 데이터는 이 기기 브라우저(localStorage)에만 저장돼. 기기를 바꾸기 전에 내보내기로 백업해둬.</p>
+    <button type="button" class="btn" id="exportBtn">데이터 내보내기 (JSON)</button>
+    <label class="btn" for="importFile" style="cursor:pointer">데이터 가져오기</label>
+    <input id="importFile" type="file" accept="application/json,.json" hidden />
+    <button type="button" class="btn danger" id="resetBtn">모든 데이터 초기화</button>
+    <p class="hint" id="settingsMsg" role="status"></p>
+  </div>
+</dialog>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---------- 공통 ---------- */
+  function num(el) {
+    var v = parseFloat(String(el.value).replace(',', '.'));
+    return isFinite(v) ? v : null;
+  }
+  // 보기 좋은 숫자: 유효숫자 4자리, 아주 작거나 크면 지수 표기
+  function fmt(x) {
+    if (x === null || x === undefined || !isFinite(x)) return '–';
+    if (x === 0) return '0';
+    var ax = Math.abs(x);
+    if (ax >= 0.001 && ax < 100000) {
+      var s = String(Math.round(x * 10000) / 10000);
+      if (s.length > 9) s = String(parseFloat(x.toPrecision(5)));
+      return s;
+    }
+    return sci(x);
+  }
+  function sci(x) {
+    if (!isFinite(x) || x === 0) return '0';
+    var e = Math.floor(Math.log10(Math.abs(x)));
+    var m = x / Math.pow(10, e);
+    m = Math.round(m * 100) / 100;
+    if (Math.abs(m) >= 10) { m = m / 10; e += 1; }
+    var sup = String(e).replace('-', '⁻').replace(/\d/g, function (d) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]; });
+    return m + '×10' + sup;
+  }
+  function showError(el, msg) {
+    if (msg) { el.textContent = msg; el.hidden = false; }
+    else { el.textContent = ''; el.hidden = true; }
+  }
+
+  /* ---------- 탭 ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function selectTab(name, focus) {
+    tabs.forEach(function (t) {
+      var on = t.dataset.tab === name;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      $('panel-' + t.dataset.tab).hidden = !on;
+      if (on && focus) t.focus();
+    });
+    try { localStorage.setItem('jaeyunlab-tab', name); } catch (e) {}
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { selectTab(t.dataset.tab, false); });
+    t.addEventListener('keydown', function (ev) {
+      var j = null;
+      if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') j = (i + 1) % tabs.length;
+      else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') j = (i - 1 + tabs.length) % tabs.length;
+      else if (ev.key === 'Home') j = 0;
+      else if (ev.key === 'End') j = tabs.length - 1;
+      if (j !== null) { ev.preventDefault(); selectTab(tabs[j].dataset.tab, true); }
+    });
+  });
+  try {
+    var savedTab = localStorage.getItem('jaeyunlab-tab');
+    if (savedTab && $('panel-' + savedTab)) selectTab(savedTab, false);
+  } catch (e) {}
+
+  /* ---------- 몰농도 ---------- */
+  var molIds = ['molMass', 'molMw', 'molMoles', 'molVol'];
+  function calcMolarity() {
+    var mass = num($('molMass')), mw = num($('molMw')), moles = num($('molMoles')), vol = num($('molVol'));
+    var unit = $('molVolUnit').value;
+    var err = '', usedMoles = moles, fromMass = false;
+    if (usedMoles === null && mass !== null && mw !== null) {
+      if (mw <= 0) err = '분자량은 0보다 커야 해.';
+      else { usedMoles = mass / mw; fromMass = true; }
+    }
+    var volL = vol === null ? null : (unit === 'mL' ? vol / 1000 : vol);
+    var result = null;
+    if (!err && usedMoles !== null && volL !== null) {
+      if (volL <= 0) err = '부피는 0보다 커야 해.';
+      else if (usedMoles < 0) err = '몰수는 음수가 될 수 없어.';
+      else result = usedMoles / volL;
+    }
+    $('molResult').textContent = result === null ? '–' : fmt(result);
+    $('molResultMm').textContent = result === null ? '–' : fmt(result * 1000);
+    $('molResultMoles').textContent = usedMoles === null ? '–' : fmt(usedMoles);
+    var f = $('molFormula');
+    if (result !== null) {
+      var left = fromMass
+        ? fmt(mass) + ' g ÷ ' + fmt(mw) + ' g/mol = ' + fmt(usedMoles) + ' mol, '
+        : '';
+      f.innerHTML = left + 'M = ' + fmt(usedMoles) + ' mol ÷ ' + fmt(volL) + ' L = <b>' + fmt(result) + ' mol/L</b>';
+      f.hidden = false;
+    } else f.hidden = true;
+    showError($('molError'), err);
+  }
+  molIds.concat(['molVolUnit']).forEach(function (id) {
+    $(id).addEventListener('input', calcMolarity);
+    $(id).addEventListener('change', calcMolarity);
+  });
+  $('molExample').addEventListener('click', function () {
+    $('molMass').value = '5.85'; $('molMw').value = '58.44';
+    $('molMoles').value = ''; $('molVol').value = '500'; $('molVolUnit').value = 'mL';
+    calcMolarity();
+  });
+  $('molClear').addEventListener('click', function () {
+    molIds.forEach(function (id) { $(id).value = ''; });
+    calcMolarity();
+  });
+
+  /* ---------- 희석 ---------- */
+  var dilIds = ['dilC1', 'dilV1', 'dilC2', 'dilV2'];
+  var dilLabels = { dilC1: 'C₁ 처음 농도 (M)', dilV1: 'V₁ 처음 부피 (mL)', dilC2: 'C₂ 목표 농도 (M)', dilV2: 'V₂ 목표 부피 (mL)' };
+  function calcDilution() {
+    var v = {};
+    dilIds.forEach(function (id) { v[id] = num($(id)); $(id).classList.remove('result-field'); });
+    var empty = dilIds.filter(function (id) { return v[id] === null; });
+    var err = '', result = null, target = null;
+    if (empty.length === 1) {
+      target = empty[0];
+      var c1 = v.dilC1, v1 = v.dilV1, c2 = v.dilC2, v2 = v.dilV2;
+      if (dilIds.some(function (id) { return v[id] !== null && v[id] <= 0; })) err = '값은 전부 0보다 커야 해.';
+      else if (target === 'dilC1') result = c2 * v2 / v1;
+      else if (target === 'dilV1') result = c2 * v2 / c1;
+      else if (target === 'dilC2') result = c1 * v1 / v2;
+      else result = c1 * v1 / c2;
+      if (!err && result !== null) {
+        v[target] = result;
+        $(target).classList.add('result-field');
+        $(target).placeholder = fmt(result);
+      }
+    } else if (empty.length === 0) {
+      var lhs = v.dilC1 * v.dilV1, rhs = v.dilC2 * v.dilV2;
+      if (Math.abs(lhs - rhs) / Math.max(lhs, rhs) > 0.001)
+        err = 'C₁V₁(' + fmt(lhs) + ')과 C₂V₂(' + fmt(rhs) + ')가 달라. 한 칸을 비우면 그 값을 계산해줄게.';
+    }
+    dilIds.forEach(function (id) {
+      if (id !== target && v[id] === null) $(id).placeholder = '비워두면 계산';
+    });
+    $('dilResult').textContent = result === null ? '–' : fmt(result);
+    $('dilResultLabel').textContent = target ? dilLabels[target] : '계산 결과';
+    var solvent = (v.dilV1 !== null && v.dilV2 !== null && v.dilV2 > v.dilV1) ? v.dilV2 - v.dilV1 : null;
+    $('dilSolvent').textContent = solvent === null ? '–' : fmt(solvent);
+    var f = $('dilFormula');
+    if (result !== null) {
+      f.innerHTML = fmt(v.dilC1) + ' × ' + fmt(v.dilV1) + ' = ' + fmt(v.dilC2) + ' × ' + fmt(v.dilV2) +
+        (solvent !== null ? ', 용매 <b>' + fmt(solvent) + ' mL</b>를 더 넣어줘' : '');
+      f.hidden = false;
+    } else f.hidden = true;
+    showError($('dilError'), err);
+  }
+  dilIds.forEach(function (id) { $(id).addEventListener('input', calcDilution); });
+  $('dilExample').addEventListener('click', function () {
+    $('dilC1').value = '2'; $('dilV1').value = ''; $('dilC2').value = '0.5'; $('dilV2').value = '250';
+    calcDilution();
+  });
+  $('dilClear').addEventListener('click', function () {
+    dilIds.forEach(function (id) { $(id).value = ''; });
+    calcDilution();
+  });
+
+  /* ---------- pH ---------- */
+  var phMode = 'ph';
+  function setPhMode(mode) {
+    phMode = mode;
+    $('phModePh').setAttribute('aria-pressed', mode === 'ph' ? 'true' : 'false');
+    $('phModeH').setAttribute('aria-pressed', mode === 'h' ? 'true' : 'false');
+    $('phInputLabel').firstChild.textContent = mode === 'ph' ? 'pH' : '[H⁺] (mol/L)';
+    $('phInput').placeholder = mode === 'ph' ? '예: 3' : '예: 1e-3 또는 0.001';
+    $('phSliderWrap').hidden = mode !== 'ph';
+    calcPh();
+  }
+  function calcPh() {
+    var raw = $('phInput').value.trim();
+    var val = raw === '' ? null : parseFloat(raw.replace(',', '.'));
+    var err = '', ph = null;
+    if (val !== null && isFinite(val)) {
+      if (phMode === 'ph') ph = val;
+      else if (val <= 0) err = '[H⁺]는 0보다 커야 해.';
+      else ph = -Math.log10(val);
+    } else if (raw !== '') err = '숫자로 넣어줘. 예: 3 또는 1e-3';
+    if (ph === null) {
+      ['phOut', 'pohOut', 'hOut', 'ohOut'].forEach(function (id) { $(id).textContent = '–'; });
+      var b = $('phBadge'); b.textContent = '–'; b.className = 'badge';
+    } else {
+      var poh = 14 - ph;
+      $('phOut').textContent = fmt(ph);
+      $('pohOut').textContent = fmt(poh);
+      $('hOut').textContent = sci(Math.pow(10, -ph));
+      $('ohOut').textContent = sci(Math.pow(10, -poh));
+      var badge = $('phBadge');
+      if (ph < 6.95) { badge.textContent = '산성'; badge.className = 'badge warn'; }
+      else if (ph > 7.05) { badge.textContent = '염기성'; badge.className = 'badge'; }
+      else { badge.textContent = '중성'; badge.className = 'badge ok'; }
+      if (phMode === 'ph' && ph >= 0 && ph <= 14) $('phSlider').value = ph;
+    }
+    showError($('phError'), err);
+  }
+  $('phModePh').addEventListener('click', function () { setPhMode('ph'); });
+  $('phModeH').addEventListener('click', function () { setPhMode('h'); });
+  $('phInput').addEventListener('input', calcPh);
+  $('phSlider').addEventListener('input', function () {
+    $('phInput').value = $('phSlider').value;
+    calcPh();
+  });
+
+  /* ---------- 분자량 ---------- */
+  var ATOMIC = {};
+  ('H 1.008 He 4.003 Li 6.94 Be 9.012 B 10.81 C 12.011 N 14.007 O 15.999 F 18.998 Ne 20.180 ' +
+   'Na 22.990 Mg 24.305 Al 26.982 Si 28.085 P 30.974 S 32.06 Cl 35.45 Ar 39.948 K 39.098 Ca 40.078 ' +
+   'Sc 44.956 Ti 47.867 V 50.942 Cr 52.00 Mn 54.938 Fe 55.845 Co 58.933 Ni 58.693 Cu 63.546 Zn 65.38 ' +
+   'Ga 69.723 Ge 72.630 As 74.922 Se 78.971 Br 79.904 Kr 84.798 Rb 85.468 Sr 87.62 Y 88.906 Zr 91.224 ' +
+   'Nb 92.906 Mo 95.95 Tc 98 Ru 101.07 Rh 102.91 Pd 106.42 Ag 107.87 Cd 112.41 In 114.82 Sn 118.71 ' +
+   'Sb 121.76 Te 127.60 I 126.90 Xe 131.29 Cs 132.91 Ba 137.33 La 138.91 Ce 140.12 Pr 140.91 Nd 144.24 ' +
+   'Pm 145 Sm 150.36 Eu 151.96 Gd 157.25 Tb 158.93 Dy 162.50 Ho 164.93 Er 167.26 Tm 168.93 Yb 173.05 ' +
+   'Lu 174.97 Hf 178.49 Ta 180.95 W 183.84 Re 186.21 Os 190.23 Ir 192.22 Pt 195.08 Au 196.97 Hg 200.59 ' +
+   'Tl 204.38 Pb 207.2 Bi 208.98 Po 209 At 210 Rn 222 Fr 223 Ra 226 Ac 227 Th 232.04 Pa 231.04 U 238.03 ' +
+   'Np 237 Pu 244 Am 243 Cm 247 Bk 247 Cf 251 Es 252 Fm 257 Md 258 No 259 Lr 266 Rf 267 Db 268 Sg 269 ' +
+   'Bh 270 Hs 277 Mt 278 Ds 281 Rg 282 Cn 285 Nh 286 Fl 289 Mc 290 Lv 293 Ts 294 Og 294'
+  ).split(' ').forEach(function (tok, i, arr) {
+    if (i % 2 === 0) ATOMIC[tok] = parseFloat(arr[i + 1]);
+  });
+  var NAMES = { H:'수소', He:'헬륨', Li:'리튬', Be:'베릴륨', B:'붕소', C:'탄소', N:'질소', O:'산소', F:'플루오린',
+    Ne:'네온', Na:'나트륨', Mg:'마그네슘', Al:'알루미늄', Si:'규소', P:'인', S:'황', Cl:'염소', Ar:'아르곤',
+    K:'칼륨', Ca:'칼슘', Mn:'망가니즈', Fe:'철', Co:'코발트', Ni:'니켈', Cu:'구리', Zn:'아연', Br:'브로민',
+    Ag:'은', I:'아이오딘', Ba:'바륨', Au:'금', Hg:'수은', Pb:'납' };
+
+  // 화학식 파서: 원소·숫자·괄호 ()[]{}·수화물(· 또는 . 앞 계수) 지원
+  function parseFormula(src) {
+    var s = src.replace(/\s+/g, '').replace(/·/g, '.');
+    if (!s) throw new Error('화학식을 넣어줘.');
+    var pos = 0;
+    function parseGroup(endChar) {
+      var counts = {};
+      var saw = false;
+      while (pos < s.length) {
+        var ch = s[pos];
+        if (endChar && ch === endChar) { pos++; return counts; }
+        if (ch === '(' || ch === '[' || ch === '{') {
+          var close = ch === '(' ? ')' : (ch === '[' ? ']' : '}');
+          pos++;
+          var inner = parseGroup(close);
+          var mult = parseNumber();
+          Object.keys(inner).forEach(function (el) { counts[el] = (counts[el] || 0) + inner[el] * mult; });
+          saw = true;
+        } else if (ch === ')' || ch === ']' || ch === '}') {
+          throw new Error('괄호가 맞지 않아.');
+        } else if (ch === '.') {
+          if (endChar) throw new Error('괄호 안에서는 수화물 표기(·)를 쓸 수 없어.');
+          pos++;
+          var coef = parseNumber();
+          var rest = parseGroup(null);
+          Object.keys(rest).forEach(function (el) { counts[el] = (counts[el] || 0) + rest[el] * coef; });
+          return counts;
+        } else if (/[A-Z]/.test(ch)) {
+          var sym = ch; pos++;
+          if (pos < s.length && /[a-z]/.test(s[pos])) { sym += s[pos]; pos++; }
+          if (!(sym in ATOMIC)) throw new Error('모르는 원소 기호야: ' + sym);
+          var n = parseNumber();
+          counts[sym] = (counts[sym] || 0) + n;
+          saw = true;
+        } else {
+          throw new Error('읽을 수 없는 문자가 있어: ' + ch);
+        }
+      }
+      if (endChar) throw new Error('괄호가 닫히지 않았어.');
+      if (!saw) throw new Error('화학식을 넣어줘.');
+      return counts;
+    }
+    function parseNumber() {
+      var start = pos;
+      while (pos < s.length && /[0-9]/.test(s[pos])) pos++;
+      if (start === pos) return 1;
+      var n = parseInt(s.slice(start, pos), 10);
+      if (n === 0) throw new Error('원자 수는 0이 될 수 없어.');
+      return n;
+    }
+    // 맨 앞 계수 (예: 2H2O)
+    var lead = 1;
+    if (/[0-9]/.test(s[0])) {
+      var m = s.match(/^[0-9]+/);
+      lead = parseInt(m[0], 10);
+      pos = m[0].length;
+      if (lead === 0) throw new Error('계수는 0이 될 수 없어.');
+    }
+    var counts = parseGroup(null);
+    if (lead !== 1) Object.keys(counts).forEach(function (el) { counts[el] *= lead; });
+    return counts;
+  }
+  function formulaHtml(src) {
+    return src.replace(/\s+/g, '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/([A-Za-z\)\]\}])(\d+)/g, '$1<sub>$2</sub>');
+  }
+  function calcMolar() {
+    var src = $('mwInput').value.trim();
+    var wrap = $('mwResultWrap');
+    if (!src) { wrap.hidden = true; showError($('mwError'), ''); return; }
+    try {
+      var counts = parseFormula(src);
+      var total = 0, atoms = 0;
+      Object.keys(counts).forEach(function (el) { total += ATOMIC[el] * counts[el]; atoms += counts[el]; });
+      $('mwFormula').innerHTML = formulaHtml(src);
+      $('mwTotal').textContent = fmt(total);
+      $('mwAtoms').textContent = atoms;
+      var rows = Object.keys(counts).sort(function (a, b) {
+        return ATOMIC[b] * counts[b] - ATOMIC[a] * counts[a];
+      }).map(function (el) {
+        var mass = ATOMIC[el] * counts[el];
+        var pct = mass / total * 100;
+        return '<div class="comp-row">' +
+          '<div class="sym">' + el + (counts[el] > 1 ? '<sub>' + counts[el] + '</sub>' : '') +
+            (NAMES[el] ? '<span>' + NAMES[el] + '</span>' : '') + '</div>' +
+          '<div class="bar" aria-hidden="true"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+          '<div class="num">' + fmt(mass) + ' · ' + pct.toFixed(1) + '%</div></div>';
+      }).join('');
+      $('mwComp').innerHTML = rows;
+      wrap.hidden = false;
+      showError($('mwError'), '');
+    } catch (e) {
+      wrap.hidden = true;
+      showError($('mwError'), e.message);
+    }
+  }
+  $('mwInput').addEventListener('input', calcMolar);
+  ['H2O', 'C6H12O6', 'Ca(OH)2', 'H2SO4', 'NaCl', 'CuSO4·5H2O'].forEach(function (f) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.innerHTML = formulaHtml(f);
+    b.setAttribute('aria-label', f + ' 넣기');
+    b.addEventListener('click', function () { $('mwInput').value = f; calcMolar(); });
+    $('mwExamples').appendChild(b);
+  });
+
+  /* ---------- 체크리스트 ---------- */
+  var STORE_KEY = 'jaeyunlab-report-v1';
+  var DEFAULT_ITEMS = ['실험 목적', '이론·원리 정리', '실험 기구·시약', '실험 방법',
+    '결과 데이터 표', '그래프 (축 제목·단위)', '오차 분석', '고찰', '결론', '참고문헌'];
+  var state = { title: '', items: null };
+  function defaultState() {
+    return { title: '', items: DEFAULT_ITEMS.map(function (t) { return { text: t, done: false }; }) };
+  }
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.items)) return defaultState();
+      return {
+        title: typeof parsed.title === 'string' ? parsed.title : '',
+        items: parsed.items.filter(function (it) { return it && typeof it.text === 'string'; })
+          .map(function (it) { return { text: it.text, done: !!it.done }; })
+      };
+    } catch (e) { return defaultState(); }
+  }
+  function saveState() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function renderChecklist() {
+    $('checkTitle').value = state.title;
+    var list = $('checkList');
+    list.innerHTML = '';
+    state.items.forEach(function (item, i) {
+      var row = document.createElement('div');
+      row.className = 'check-item' + (item.done ? ' done' : '');
+      var label = document.createElement('label');
+      var cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.checked = item.done;
+      cb.setAttribute('aria-label', item.text + ' 완료');
+      cb.addEventListener('change', function () {
+        state.items[i].done = cb.checked; saveState(); renderChecklist();
+      });
+      var txt = document.createElement('span');
+      txt.className = 'txt'; txt.textContent = item.text;
+      label.appendChild(cb); label.appendChild(txt);
+      var del = document.createElement('button');
+      del.type = 'button'; del.className = 'icon-x';
+      del.setAttribute('aria-label', item.text + ' 삭제');
+      del.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+      del.addEventListener('click', function () {
+        state.items.splice(i, 1); saveState(); renderChecklist();
+      });
+      row.appendChild(label); row.appendChild(del);
+      list.appendChild(row);
+    });
+    var total = state.items.length;
+    var done = state.items.filter(function (it) { return it.done; }).length;
+    var pct = total ? Math.round(done / total * 100) : 0;
+    $('checkBadge').textContent = done + ' / ' + total;
+    $('checkBadge').className = 'badge' + (total && done === total ? ' ok' : '');
+    var bar = $('checkProgress');
+    bar.setAttribute('aria-valuenow', pct);
+    bar.className = 'progress' + (total && done === total ? ' full' : '');
+    bar.firstElementChild.style.width = pct + '%';
+    $('checkHint').textContent = !total ? '항목이 없어.'
+      : done === total ? '전부 끝났어. 제출 전에 한 번만 더 훑어봐.'
+      : pct + '% 완료, ' + (total - done) + '개 남았어.';
+    $('checkEmpty').hidden = total > 0;
+  }
+  state = loadState();
+  renderChecklist();
+  $('checkTitle').addEventListener('input', function () {
+    state.title = $('checkTitle').value; saveState();
+  });
+  $('checkForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var text = $('checkNew').value.trim();
+    if (!text) return;
+    state.items.push({ text: text, done: false });
+    $('checkNew').value = '';
+    saveState(); renderChecklist();
+    $('checkNew').focus();
+  });
+  $('checkUncheckAll').addEventListener('click', function () {
+    state.items.forEach(function (it) { it.done = false; });
+    saveState(); renderChecklist();
+  });
+  $('checkRestore').addEventListener('click', function () {
+    if (!confirm('기본 항목으로 되돌릴까? 지금 항목과 체크 상태는 사라져.')) return;
+    var title = state.title;
+    state = defaultState(); state.title = title;
+    saveState(); renderChecklist();
+  });
+
+  /* ---------- 설정 ---------- */
+  var dlg = $('settingsDialog'), gear = $('settingsBtn');
+  function openSettings() {
+    $('settingsMsg').textContent = '';
+    gear.classList.add('on'); gear.setAttribute('aria-pressed', 'true');
+    if (typeof dlg.showModal === 'function') dlg.showModal();
+    else dlg.setAttribute('open', '');
+  }
+  function closeSettings() {
+    gear.classList.remove('on'); gear.setAttribute('aria-pressed', 'false');
+    if (dlg.open) dlg.close();
+  }
+  gear.addEventListener('click', openSettings);
+  $('settingsClose').addEventListener('click', closeSettings);
+  dlg.addEventListener('close', function () {
+    gear.classList.remove('on'); gear.setAttribute('aria-pressed', 'false');
+  });
+  dlg.addEventListener('click', function (ev) { if (ev.target === dlg) closeSettings(); });
+  $('exportBtn').addEventListener('click', function () {
+    var blob = new Blob([JSON.stringify({ app: 'jaeyunlab', version: 1, report: state }, null, 2)],
+      { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'jaeyunlab-backup.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    $('settingsMsg').textContent = '백업 파일을 내려받았어.';
+  });
+  $('importFile').addEventListener('change', function () {
+    var file = $('importFile').files[0];
+    if (!file) return;
+    file.text().then(function (text) {
+      var parsed = JSON.parse(text);
+      var report = parsed && parsed.report ? parsed.report : parsed;
+      if (!report || !Array.isArray(report.items)) throw new Error('bad');
+      state = {
+        title: typeof report.title === 'string' ? report.title : '',
+        items: report.items.filter(function (it) { return it && typeof it.text === 'string'; })
+          .map(function (it) { return { text: it.text, done: !!it.done }; })
+      };
+      saveState(); renderChecklist();
+      $('settingsMsg').textContent = '데이터를 가져왔어.';
+    }).catch(function () {
+      $('settingsMsg').textContent = '가져오기 실패: JaeyunLab 백업 파일이 맞는지 확인해줘.';
+    });
+    $('importFile').value = '';
+  });
+  $('resetBtn').addEventListener('click', function () {
+    if (!confirm('체크리스트를 전부 지우고 기본 항목으로 되돌릴까?')) return;
+    state = defaultState();
+    saveState(); renderChecklist();
+    $('settingsMsg').textContent = '초기화했어.';
+  });
+
+  /* ---------- 초기 계산 ---------- */
+  calcMolarity(); calcDilution(); calcPh();
+  $('phInput').value = '7'; calcPh();
+
+  /* ---------- 서비스워커 ---------- */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
