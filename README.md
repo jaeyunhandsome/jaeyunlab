@@ -10,7 +10,7 @@
 
 - `index.html` — 본문 전체
 - `manifest.webmanifest`, `sw.js`, `icon.svg` — PWA
-- `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` — 홈 화면 아이콘 (PNG는 직접 업로드 필요)
+- `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` — 홈 화면 아이콘
 
 ## 수정할 때
 
