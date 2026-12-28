@@ -64,6 +64,12 @@
   }
   button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
   :focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+  .skip-link {
+    position: fixed; left: 12px; top: -60px; z-index: 200; padding: 10px 14px; border-radius: 10px;
+    background: var(--purple); color: var(--on-purple); font-weight: 700; text-decoration: none; transition: top .15s;
+  }
+  .skip-link:focus { top: 12px; }
+  main:focus { outline: none; }
   .mono { font-family: var(--mono); }
   .wrap {
     width: 100%; max-width: none; margin: 0 auto;
@@ -146,6 +152,13 @@
   }
   input::placeholder { color: var(--faint); }
   input:focus, select:focus { border-color: var(--purple-line); outline: none; }
+  /* 부피 단위 드롭다운: 기본 화살표 숨기고 다른 사이트 정렬 드롭다운과 같은 SVG 셰브론 */
+  select {
+    appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 36px;
+    background-color: var(--fill);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa4b2' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 13px center; background-size: 16px 16px;
+  }
   input.result-field { border-color: var(--purple-line); background: var(--purple-soft); color: var(--purple); font-weight: 700; }
   .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .form-grid .wide { grid-column: 1 / -1; }
@@ -277,6 +290,7 @@
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
 <div class="wrap" id="wrap">
   <header class="top" id="top">
     <div class="brand">
@@ -289,7 +303,7 @@
         <button type="button" id="settingsBtn" class="settings-gear" aria-haspopup="dialog" aria-label="설정 열기" title="설정" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       </div>
     </div>
-    <nav class="tabbar" id="tabbar" role="tablist" aria-label="주요 메뉴">
+    <nav class="tabbar" id="tabbar" role="tablist" aria-label="주요 메뉴" aria-orientation="horizontal">
       <button type="button" class="tab" role="tab" id="tab-molarity" data-tab="molarity" aria-controls="panel-molarity" aria-selected="true">몰농도</button>
       <button type="button" class="tab" role="tab" id="tab-dilution" data-tab="dilution" aria-controls="panel-dilution" aria-selected="false" tabindex="-1">희석</button>
       <button type="button" class="tab" role="tab" id="tab-ph" data-tab="ph" aria-controls="panel-ph" aria-selected="false" tabindex="-1">pH</button>
@@ -297,7 +311,7 @@
       <button type="button" class="tab" role="tab" id="tab-report" data-tab="report" aria-controls="panel-report" aria-selected="false" tabindex="-1">리포트</button>
     </nav>
   </header>
-  <main id="main">
+  <main id="main" tabindex="-1">
     <!-- ===== 몰농도 ===== -->
     <section id="panel-molarity" role="tabpanel" aria-labelledby="tab-molarity">
       <div class="card">
@@ -390,7 +404,7 @@
           <input id="phInput" type="number" inputmode="decimal" step="any" placeholder="예: 3" autocomplete="off" />
         </label>
         <div id="phSliderWrap">
-          <input id="phSlider" type="range" min="0" max="14" step="0.1" value="7" aria-label="pH 슬라이더" />
+          <input id="phSlider" type="range" min="0" max="14" step="0.1" value="7" aria-label="pH 슬라이더" aria-orientation="horizontal" />
           <div class="ph-scale" aria-hidden="true"><span>0 산성</span><span>7 중성</span><span>14 염기성</span></div>
         </div>
         <div class="stats four" aria-live="polite">
@@ -502,9 +516,10 @@
     var m = x / Math.pow(10, e);
     m = Math.round(m * 100) / 100;
     if (Math.abs(m) >= 10) { m = m / 10; e += 1; }
-    var sup = String(e).replace('-', '⁻').replace(/\d/g, function (d) { return '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]; });
-    return m + '×10' + sup;
+    return m + '×10<sup>' + String(e).replace('-', '−') + '</sup>';
   }
+  // placeholder·오류 문구처럼 태그를 못 넣는 곳용 평문 표기 (예: 1×10^−3)
+  function fmtPlain(x) { return fmt(x).replace('<sup>', '^').replace('</sup>', ''); }
   function showError(el, msg) {
     if (msg) { el.textContent = msg; el.hidden = false; }
     else { el.textContent = ''; el.hidden = true; }
@@ -522,6 +537,12 @@
     });
     try { localStorage.setItem('jaeyunlab-tab', name); } catch (e) {}
   }
+  var tabbarMq = window.matchMedia('(min-width: 900px)');
+  function syncTabOrientation() {
+    $('tabbar').setAttribute('aria-orientation', tabbarMq.matches ? 'vertical' : 'horizontal');
+  }
+  syncTabOrientation();
+  if (tabbarMq.addEventListener) tabbarMq.addEventListener('change', syncTabOrientation);
   tabs.forEach(function (t, i) {
     t.addEventListener('click', function () { selectTab(t.dataset.tab, false); });
     t.addEventListener('keydown', function (ev) {
@@ -555,9 +576,9 @@
       else if (usedMoles < 0) err = '몰수는 음수가 될 수 없어.';
       else result = usedMoles / volL;
     }
-    $('molResult').textContent = result === null ? '–' : fmt(result);
-    $('molResultMm').textContent = result === null ? '–' : fmt(result * 1000);
-    $('molResultMoles').textContent = usedMoles === null ? '–' : fmt(usedMoles);
+    $('molResult').innerHTML = result === null ? '–' : fmt(result);
+    $('molResultMm').innerHTML = result === null ? '–' : fmt(result * 1000);
+    $('molResultMoles').innerHTML = usedMoles === null ? '–' : fmt(usedMoles);
     var f = $('molFormula');
     if (result !== null) {
       var left = fromMass
@@ -601,20 +622,20 @@
       if (!err && result !== null) {
         v[target] = result;
         $(target).classList.add('result-field');
-        $(target).placeholder = fmt(result);
+        $(target).placeholder = fmtPlain(result);
       }
     } else if (empty.length === 0) {
       var lhs = v.dilC1 * v.dilV1, rhs = v.dilC2 * v.dilV2;
       if (Math.abs(lhs - rhs) / Math.max(lhs, rhs) > 0.001)
-        err = 'C₁V₁(' + fmt(lhs) + ')과 C₂V₂(' + fmt(rhs) + ')가 달라. 한 칸을 비우면 그 값을 계산해줄게.';
+        err = 'C₁V₁(' + fmtPlain(lhs) + ')과 C₂V₂(' + fmtPlain(rhs) + ')가 달라. 한 칸을 비우면 그 값을 계산해줄게.';
     }
     dilIds.forEach(function (id) {
       if (id !== target && v[id] === null) $(id).placeholder = '비워두면 계산';
     });
-    $('dilResult').textContent = result === null ? '–' : fmt(result);
+    $('dilResult').innerHTML = result === null ? '–' : fmt(result);
     $('dilResultLabel').textContent = target ? dilLabels[target] : '계산 결과';
     var solvent = (v.dilV1 !== null && v.dilV2 !== null && v.dilV2 > v.dilV1) ? v.dilV2 - v.dilV1 : null;
-    $('dilSolvent').textContent = solvent === null ? '–' : fmt(solvent);
+    $('dilSolvent').innerHTML = solvent === null ? '–' : fmt(solvent);
     var f = $('dilFormula');
     if (result !== null) {
       f.innerHTML = fmt(v.dilC1) + ' × ' + fmt(v.dilV1) + ' = ' + fmt(v.dilC2) + ' × ' + fmt(v.dilV2) +
@@ -650,7 +671,7 @@
     var err = '', ph = null;
     if (val !== null && isFinite(val)) {
       if (phMode === 'ph') ph = val;
-      else if (val <= 0) err = '[H⁺]는 0보다 커야 해.';
+      else if (val <= 0) err = '[H+]는 0보다 커야 해.';
       else ph = -Math.log10(val);
     } else if (raw !== '') err = '숫자로 넣어줘. 예: 3 또는 1e-3';
     if (ph === null) {
@@ -658,10 +679,10 @@
       var b = $('phBadge'); b.textContent = '–'; b.className = 'badge';
     } else {
       var poh = 14 - ph;
-      $('phOut').textContent = fmt(ph);
-      $('pohOut').textContent = fmt(poh);
-      $('hOut').textContent = sci(Math.pow(10, -ph));
-      $('ohOut').textContent = sci(Math.pow(10, -poh));
+      $('phOut').innerHTML = fmt(ph);
+      $('pohOut').innerHTML = fmt(poh);
+      $('hOut').innerHTML = sci(Math.pow(10, -ph));
+      $('ohOut').innerHTML = sci(Math.pow(10, -poh));
       var badge = $('phBadge');
       if (ph < 6.95) { badge.textContent = '산성'; badge.className = 'badge warn'; }
       else if (ph > 7.05) { badge.textContent = '염기성'; badge.className = 'badge'; }
@@ -775,7 +796,7 @@
       var total = 0, atoms = 0;
       Object.keys(counts).forEach(function (el) { total += ATOMIC[el] * counts[el]; atoms += counts[el]; });
       $('mwFormula').innerHTML = formulaHtml(src);
-      $('mwTotal').textContent = fmt(total);
+      $('mwTotal').innerHTML = fmt(total);
       $('mwAtoms').textContent = atoms;
       var rows = Object.keys(counts).sort(function (a, b) {
         return ATOMIC[b] * counts[b] - ATOMIC[a] * counts[a];

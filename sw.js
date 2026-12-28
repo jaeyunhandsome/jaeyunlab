@@ -1,6 +1,6 @@
 /* JaeyunLab 서비스워커 — 홈 화면 설치와 오프라인 실행용.
    페이지를 크게 고치면 아래 CACHE 버전 숫자를 올려주세요. */
-var CACHE = "jaeyunlab-v4";
+var CACHE = "jaeyunlab-v5";
 var CACHE_PREFIX = "jaeyunlab-";
 var ASSETS = [
   "./",
