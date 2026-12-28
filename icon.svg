@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="JaeyunLab">
   <rect width="512" height="512" fill="#090c10"/>
   <g fill="none" stroke="#a78bfa" stroke-width="24" stroke-linejoin="round" stroke-linecap="round">
-    <path d="M208 112 H304"/>
-    <path d="M232 112 V224 L128 392 Q120 408 140 408 H372 Q392 408 384 392 L280 224 V112"/>
-    <path d="M178 322 H334"/>
+    <path d="M206 108 H306"/>
+    <path d="M230 108 V216 L138 378 H374 L282 216 V108"/>
   </g>
-  <circle cx="228" cy="362" r="15" fill="#a78bfa"/>
-  <circle cx="288" cy="376" r="11" fill="#a78bfa"/>
-  <circle cx="262" cy="344" r="8" fill="#a78bfa"/>
+  <path d="M182 312 Q219 292 256 312 T330 312" fill="none" stroke="#a78bfa" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="228" cy="352" r="13" fill="#a78bfa"/>
+  <circle cx="282" cy="358" r="9" fill="#a78bfa"/>
+  <circle cx="256" cy="336" r="7" fill="#a78bfa"/>
 </svg>
