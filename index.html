@@ -150,6 +150,15 @@
   .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .form-grid .wide { grid-column: 1 / -1; }
   @media (min-width: 640px) { .form-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } .form-grid .wide { grid-column: span 2; } }
+  /* 몰농도 5칸: 모바일은 첫 줄 2칸·둘째 줄 3칸, PC는 한 줄 5칸이라 부피 단위가 혼자 떨어지지 않는다 */
+  .form-grid.molarity-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .form-grid.molarity-grid > :nth-child(-n+2) { grid-column: span 3; }
+  .form-grid.molarity-grid > :nth-child(n+3) { grid-column: span 2; }
+  @media (min-width: 640px) {
+    .form-grid.molarity-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .form-grid.molarity-grid > :nth-child(n) { grid-column: auto; }
+  }
+  sup { font-size: .72em; line-height: 0; }
   .empty { padding: 22px 12px; text-align: center; color: var(--quiet); font-size: 14px; }
   .badge {
     display: inline-flex; align-items: center; min-height: 24px; padding: 2px 9px;
@@ -185,7 +194,7 @@
   /* ---------- 분자량 구성표 ---------- */
   .comp { display: flex; flex-direction: column; }
   .comp-row {
-    display: grid; grid-template-columns: 86px minmax(0, 1fr) 92px; gap: 10px; align-items: center;
+    display: grid; grid-template-columns: 86px minmax(0, 1fr) max-content; gap: 10px; align-items: center;
     padding: 9px 2px; border-top: 1px solid var(--line); font-size: 14px;
   }
   .comp-row:first-child { border-top: 0; }
@@ -193,7 +202,8 @@
   .comp-row .sym span { color: var(--quiet); font-weight: 600; font-size: 12.5px; margin-left: 5px; }
   .comp-row .bar { height: 8px; border-radius: 999px; background: var(--fill); border: 1px solid var(--line); overflow: hidden; }
   .comp-row .bar > i { display: block; height: 100%; background: var(--purple); border-radius: 999px; }
-  .comp-row .num { text-align: right; font-family: var(--mono); font-size: 13px; color: var(--quiet); }
+  .comp-row .num { text-align: right; font-family: var(--mono); font-size: 13px; color: var(--quiet); white-space: nowrap; }
+  #mwTotal { white-space: nowrap; overflow-wrap: normal; }
   .big-formula { font-size: 26px; font-weight: 800; letter-spacing: -0.01em; text-align: center; overflow-wrap: anywhere; }
   .big-formula sub { font-size: 16px; color: var(--purple); }
   /* ---------- pH 슬라이더 ---------- */
@@ -296,7 +306,7 @@
           <span class="badge">M = n / V</span>
         </div>
         <p class="hint">몰수와 부피를 넣으면 바로 계산돼. 몰수를 모르면 질량과 분자량을 넣어줘. (몰수 = 질량 ÷ 분자량)</p>
-        <div class="form-grid">
+        <div class="form-grid molarity-grid">
           <label class="field">질량 (g)
             <input id="molMass" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 5.85" autocomplete="off" />
           </label>
@@ -374,9 +384,9 @@
         </div>
         <div class="seg" role="group" aria-label="입력 방식">
           <button type="button" id="phModePh" aria-pressed="true">pH로 입력</button>
-          <button type="button" id="phModeH" aria-pressed="false">[H⁺]로 입력</button>
+          <button type="button" id="phModeH" aria-pressed="false">[H<sup>+</sup>]로 입력</button>
         </div>
-        <label class="field" id="phInputLabel">pH
+        <label class="field" id="phInputLabel"><span id="phInputLabelText">pH</span>
           <input id="phInput" type="number" inputmode="decimal" step="any" placeholder="예: 3" autocomplete="off" />
         </label>
         <div id="phSliderWrap">
@@ -386,10 +396,10 @@
         <div class="stats four" aria-live="polite">
           <div class="stat"><div class="v purple" id="phOut">–</div><div class="k">pH</div></div>
           <div class="stat"><div class="v" id="pohOut">–</div><div class="k">pOH</div></div>
-          <div class="stat"><div class="v small" id="hOut">–</div><div class="k">[H⁺] (mol/L)</div></div>
-          <div class="stat"><div class="v small" id="ohOut">–</div><div class="k">[OH⁻] (mol/L)</div></div>
+          <div class="stat"><div class="v small" id="hOut">–</div><div class="k">[H<sup>+</sup>] (mol/L)</div></div>
+          <div class="stat"><div class="v small" id="ohOut">–</div><div class="k">[OH<sup>−</sup>] (mol/L)</div></div>
         </div>
-        <p class="hint">pH = −log[H⁺], pH + pOH = 14 (25℃ 기준). [H⁺]는 1e-3 같은 지수 표기도 돼.</p>
+        <p class="hint">pH = −log[H<sup>+</sup>], pH + pOH = 14 (25℃ 기준). [H<sup>+</sup>]는 1e-3 같은 지수 표기도 돼.</p>
         <p class="hint error" id="phError" role="alert" hidden></p>
       </div>
     </section>
@@ -629,7 +639,7 @@
     phMode = mode;
     $('phModePh').setAttribute('aria-pressed', mode === 'ph' ? 'true' : 'false');
     $('phModeH').setAttribute('aria-pressed', mode === 'h' ? 'true' : 'false');
-    $('phInputLabel').firstChild.textContent = mode === 'ph' ? 'pH' : '[H⁺] (mol/L)';
+    $('phInputLabelText').innerHTML = mode === 'ph' ? 'pH' : '[H<sup>+</sup>] (mol/L)';
     $('phInput').placeholder = mode === 'ph' ? '예: 3' : '예: 1e-3 또는 0.001';
     $('phSliderWrap').hidden = mode !== 'ph';
     calcPh();
